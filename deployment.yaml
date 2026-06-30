@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dotnet-web-app-deployment
+  labels:
+    app: dotnet-web-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dotnet-web-app
+  template:
+    metadata:
+      labels:
+        app: dotnet-web-app
+    spec:
+      # --- ADD THE TOLERATIONS SECTION HERE ---
+      tolerations:
+      - key: "pool"
+        operator: "Equal"
+        value: "puli"
+        effect: "NoSchedule"
+      - key: "key"
+        operator: "Equal"
+        value: "value"
+        effect: "NoSchedule"
+      # ----------------------------------------
+      containers:
+      - name: web-app-container
+        image: puliacr.azurecr.io/dotnet-web-app:v1
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "512Mi"
+          limits:
+            cpu: "500m"
+            memory: "1Gi"
